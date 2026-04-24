@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="تطبيق مخطط الحمية الغذائية - تتبع سعراتك الحرارية وأهداف وزنك بسهولة" />
+  <title>مخطط الحمية الغذائية</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🥗</span>
+        <div>
+          <h1>مخطط الحمية الغذائية</h1>
+          <p>تتبع تغذيتك ووزنك بذكاء</p>
+        </div>
+      </div>
+      <div class="header-date" id="headerDate"></div>
+    </div>
+  </header>
+
+  <!-- ===== NAV TABS ===== -->
+  <nav class="main-nav" role="navigation" aria-label="القائمة الرئيسية">
+    <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">
+      <span>📊</span> لوحة التحكم
+    </button>
+    <button class="nav-btn" data-tab="profile" id="nav-profile">
+      <span>👤</span> الملف الشخصي
+    </button>
+    <button class="nav-btn" data-tab="meals" id="nav-meals">
+      <span>🍽️</span> وجبات اليوم
+    </button>
+    <button class="nav-btn" data-tab="fooddb" id="nav-fooddb">
+      <span>🥦</span> قاعدة الأغذية
+    </button>
+    <button class="nav-btn" data-tab="weight" id="nav-weight">
+      <span>⚖️</span> متابعة الوزن
+    </button>
+    <button class="nav-btn" data-tab="guide" id="nav-guide">
+      <span>🎯</span> دليل الوزن
+    </button>
+    <button class="nav-btn" data-tab="notes" id="nav-notes">
+      <span>📝</span> ملاحظاتي
+    </button>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- ========== TAB: DASHBOARD ========== -->
+    <section class="tab-content active" id="tab-dashboard">
+      <h2 class="section-title">📊 لوحة التحكم اليومية</h2>
+
+      <!-- Summary Cards -->
+      <div class="cards-grid" id="dashboardCards">
+        <div class="card card-green">
+          <div class="card-icon">🎯</div>
+          <div class="card-body">
+            <span class="card-label">السعرات المطلوبة</span>
+            <span class="card-value" id="dc-required">--</span>
+            <span class="card-unit">سعرة/يوم</span>
+          </div>
+        </div>
+        <div class="card card-blue">
+          <div class="card-icon">🔥</div>
+          <div class="card-body">
+            <span class="card-label">المستهلكة اليوم</span>
+            <span class="card-value" id="dc-consumed">0</span>
+            <span class="card-unit">سعرة</span>
+          </div>
+        </div>
+        <div class="card card-orange" id="dc-diff-card">
+          <div class="card-icon">📉</div>
+          <div class="card-body">
+            <span class="card-label">الفرق</span>
+            <span class="card-value" id="dc-diff">--</span>
+            <span class="card-unit">سعرة</span>
+          </div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-icon">⚖️</div>
+          <div class="card-body">
+            <span class="card-label">الوزن الحالي</span>
+            <span class="card-value" id="dc-weight">--</span>
+            <span class="card-unit">كجم</span>
+          </div>
+        </div>
+        <div class="card card-teal">
+          <div class="card-icon">🏆</div>
+          <div class="card-body">
+            <span class="card-label">الوزن المستهدف</span>
+            <span class="card-value" id="dc-target">--</span>
+            <span class="card-unit">كجم</span>
+          </div>
+        </div>
+        <div class="card card-rose">
+          <div class="card-icon">📏</div>
+          <div class="card-body">
+            <span class="card-label">المتبقي للهدف</span>
+            <span class="card-value" id="dc-remaining">--</span>
+            <span class="card-unit">كجم</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calorie Progress Bar -->
+      <div class="progress-section card-white">
+        <h3>📈 تقدم السعرات الحرارية اليوم</h3>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="calorieProgressBar">
+            <div class="progress-fill" id="calorieProgressFill" style="width:0%"></div>
+          </div>
+          <span class="progress-label" id="calorieProgressLabel">0%</span>
+        </div>
+        <!-- Macros -->
+        <div class="macros-row">
+          <div class="macro-item">
+            <span class="macro-dot dot-protein"></span>
+            <span class="macro-label">بروتين</span>
+            <span class="macro-value" id="dash-protein">0 جم</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-dot dot-carb"></span>
+            <span class="macro-label">كربوهيدرات</span>
+            <span class="macro-value" id="dash-carbs">0 جم</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-dot dot-fat"></span>
+            <span class="macro-label">دهون</span>
+            <span class="macro-value" id="dash-fat">0 جم</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calorie Calculator Results -->
+      <div class="calc-results card-white" id="calcResultsBox" style="display:none">
+        <h3>🧮 نتائج حساب السعرات</h3>
+        <div class="calc-grid">
+          <div class="calc-item">
+            <span class="calc-label">معدل الأيض الأساسي (BMR)</span>
+            <span class="calc-val" id="res-bmr">--</span>
+          </div>
+          <div class="calc-item">
+            <span class="calc-label">إجمالي استهلاك الطاقة (TDEE)</span>
+            <span class="calc-val" id="res-tdee">--</span>
+          </div>
+          <div class="calc-item goal-lose">
+            <span class="calc-label">🔻 هدف إنقاص الوزن</span>
+            <span class="calc-val" id="res-lose">--</span>
+          </div>
+          <div class="calc-item goal-maintain">
+            <span class="calc-label">⚖️ هدف الحفاظ على الوزن</span>
+            <span class="calc-val" id="res-maintain">--</span>
+          </div>
+          <div class="calc-item goal-gain">
+            <span class="calc-label">🔺 هدف زيادة الوزن</span>
+            <span class="calc-val" id="res-gain">--</span>
+          </div>
+        </div>
+        <div class="warning-box" id="teenWarning" style="display:none">
+          ⚠️ تنبيه: لا يُنصح بتقييد السعرات الحرارية للمراهقين دون إشراف طبي متخصص.
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="btn btn-outline" id="btnResetMeals" onclick="resetDailyMeals()">
+          🔄 إعادة تعيين وجبات اليوم
+        </button>
+        <button class="btn btn-outline" id="btnPrintReport" onclick="printReport()">
+          🖨️ طباعة التقرير
+        </button>
+        <button class="btn btn-pdf" id="btnDownloadPDF" onclick="downloadPDF()">
+          📄 تحميل PDF
+        </button>
+        <button class="btn btn-danger-outline" id="btnClearData" onclick="clearAllData()">
+          🗑️ مسح البيانات المحفوظة
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== TAB: PROFILE ========== -->
+    <section class="tab-content" id="tab-profile">
+      <h2 class="section-title">👤 الملف الشخصي</h2>
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="prof-name">الاسم</label>
+            <input type="text" id="prof-name" placeholder="أدخل اسمك" />
+          </div>
+          <div class="form-group">
+            <label for="prof-age">العمر (سنة)</label>
+            <input type="number" id="prof-age" placeholder="مثال: 30" min="10" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="prof-gender">الجنس</label>
+            <select id="prof-gender">
+              <option value="">-- اختر --</option>
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-weight">الوزن الحالي (كجم)</label>
+            <input type="number" id="prof-weight" placeholder="مثال: 75" min="20" max="300" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="prof-target">الوزن المستهدف (كجم)</label>
+            <input type="number" id="prof-target" placeholder="مثال: 65" min="20" max="300" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="prof-height">الطول (سم)</label>
+            <input type="number" id="prof-height" placeholder="مثال: 170" min="100" max="250" />
+          </div>
+          <div class="form-group">
+            <label for="prof-activity">مستوى النشاط اليومي</label>
+            <select id="prof-activity">
+              <option value="">-- اختر --</option>
+              <option value="low">قليل (جلوس معظم اليوم)</option>
+              <option value="medium">متوسط (نشاط خفيف 3-5 أيام)</option>
+              <option value="high">عالي (نشاط مكثف 6-7 أيام)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-status">الحالة الخاصة</label>
+            <select id="prof-status">
+              <option value="normal">عادي</option>
+              <option value="breastfeeding">مرضعة</option>
+              <option value="teen">مراهق/ة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-goal">الهدف الغذائي</label>
+            <select id="prof-goal">
+              <option value="lose">إنقاص الوزن</option>
+              <option value="maintain">الحفاظ على الوزن</option>
+              <option value="gain">زيادة الوزن</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveProfile()">💾 حفظ الملف الشخصي</button>
+          <button class="btn btn-secondary" onclick="calculateCalories()">🧮 احسب السعرات</button>
+        </div>
+
+        <div class="profile-alert" id="profileAlert" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- ========== TAB: MEALS ========== -->
+    <section class="tab-content" id="tab-meals">
+      <h2 class="section-title">🍽️ وجبات اليوم</h2>
+
+      <!-- Meal Sections -->
+      <div class="meals-container">
+
+        <!-- Breakfast -->
+        <div class="meal-block" id="meal-breakfast">
+          <div class="meal-header">
+            <span class="meal-icon">🌅</span>
+            <h3>الفطور</h3>
+            <span class="meal-cal-badge" id="cal-breakfast">0 سعرة</span>
+          </div>
+          <div class="meal-food-list" id="list-breakfast"></div>
+          <div class="meal-add-row">
+            <select class="food-select" id="sel-breakfast" aria-label="اختر طعام للفطور"></select>
+            <input type="number" class="qty-input" id="qty-breakfast" placeholder="الكمية (جم)" min="1" max="2000" />
+            <button class="btn btn-add" onclick="addFoodToMeal('breakfast')">➕ إضافة</button>
+          </div>
+        </div>
+
+        <!-- Lunch -->
+        <div class="meal-block" id="meal-lunch">
+          <div class="meal-header">
+            <span class="meal-icon">☀️</span>
+            <h3>الغداء</h3>
+            <span class="meal-cal-badge" id="cal-lunch">0 سعرة</span>
+          </div>
+          <div class="meal-food-list" id="list-lunch"></div>
+          <div class="meal-add-row">
+            <select class="food-select" id="sel-lunch" aria-label="اختر طعام للغداء"></select>
+            <input type="number" class="qty-input" id="qty-lunch" placeholder="الكمية (جم)" min="1" max="2000" />
+            <button class="btn btn-add" onclick="addFoodToMeal('lunch')">➕ إضافة</button>
+          </div>
+        </div>
+
+        <!-- Dinner -->
+        <div class="meal-block" id="meal-dinner">
+          <div class="meal-header">
+            <span class="meal-icon">🌙</span>
+            <h3>العشاء</h3>
+            <span class="meal-cal-badge" id="cal-dinner">0 سعرة</span>
+          </div>
+          <div class="meal-food-list" id="list-dinner"></div>
+          <div class="meal-add-row">
+            <select class="food-select" id="sel-dinner" aria-label="اختر طعام للعشاء"></select>
+            <input type="number" class="qty-input" id="qty-dinner" placeholder="الكمية (جم)" min="1" max="2000" />
+            <button class="btn btn-add" onclick="addFoodToMeal('dinner')">➕ إضافة</button>
+          </div>
+        </div>
+
+        <!-- Snack -->
+        <div class="meal-block" id="meal-snack">
+          <div class="meal-header">
+            <span class="meal-icon">🍎</span>
+            <h3>سناك / وجبة خفيفة</h3>
+            <span class="meal-cal-badge" id="cal-snack">0 سعرة</span>
+          </div>
+          <div class="meal-food-list" id="list-snack"></div>
+          <div class="meal-add-row">
+            <select class="food-select" id="sel-snack" aria-label="اختر طعام للسناك"></select>
+            <input type="number" class="qty-input" id="qty-snack" placeholder="الكمية (جم)" min="1" max="2000" />
+            <button class="btn btn-add" onclick="addFoodToMeal('snack')">➕ إضافة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Total -->
+      <div class="daily-total-box card-white">
+        <h3>📊 ملخص اليوم</h3>
+        <div class="daily-summary-grid">
+          <div class="summary-item">
+            <span class="si-label">إجمالي السعرات</span>
+            <span class="si-val" id="total-cal-day">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="si-label">بروتين</span>
+            <span class="si-val" id="total-protein-day">0 جم</span>
+          </div>
+          <div class="summary-item">
+            <span class="si-label">كربوهيدرات</span>
+            <span class="si-val" id="total-carbs-day">0 جم</span>
+          </div>
+          <div class="summary-item">
+            <span class="si-label">دهون</span>
+            <span class="si-val" id="total-fat-day">0 جم</span>
+          </div>
+        </div>
+        <div class="warning-box" id="lowCalWarning" style="display:none">
+          ⚠️ تحذير: السعرات المستهلكة منخفضة جداً. الحد الأدنى الموصى به 1200 سعرة للنساء و 1500 للرجال.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB: FOOD DB ========== -->
+    <section class="tab-content" id="tab-fooddb">
+      <h2 class="section-title">🥦 قاعدة بيانات الأغذية</h2>
+
+      <!-- Search & Filter -->
+      <div class="food-filters card-white">
+        <div class="filter-row">
+          <input type="text" id="foodSearch" placeholder="🔍 ابحث عن طعام..." oninput="filterFoodDB()" />
+          <select id="catFilter" onchange="filterFoodDB()">
+            <option value="">جميع الفئات</option>
+            <option value="نباتي">نباتي</option>
+            <option value="بقوليات">بقوليات</option>
+            <option value="لحوم">لحوم</option>
+            <option value="فاكهة">فاكهة</option>
+            <option value="مكسرات">مكسرات</option>
+            <option value="ألبان">ألبان</option>
+            <option value="خضروات">خضروات</option>
+            <option value="حبوب">حبوب</option>
+            <option value="دهون">دهون</option>
+            <option value="مشروبات">مشروبات</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Food Database Table -->
+      <div class="table-wrap">
+        <table class="data-table" id="foodDBTable">
+          <thead>
+            <tr>
+              <th>الطعام</th>
+              <th>الفئة</th>
+              <th>سعرات/100جم</th>
+              <th>بروتين (جم)</th>
+              <th>كربوهيدرات (جم)</th>
+              <th>دهون (جم)</th>
+            </tr>
+          </thead>
+          <tbody id="foodDBBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== TAB: WEIGHT ========== -->
+    <section class="tab-content" id="tab-weight">
+      <h2 class="section-title">⚖️ متابعة الوزن الأسبوعية</h2>
+
+      <!-- Add Weight Form -->
+      <div class="form-card">
+        <h3>➕ إضافة قراءة وزن جديدة</h3>
+        <div class="weight-form-row">
+          <div class="form-group">
+            <label for="wt-day">اليوم</label>
+            <select id="wt-day">
+              <option value="الأحد">الأحد</option>
+              <option value="الاثنين">الاثنين</option>
+              <option value="الثلاثاء">الثلاثاء</option>
+              <option value="الأربعاء">الأربعاء</option>
+              <option value="الخميس">الخميس</option>
+              <option value="الجمعة">الجمعة</option>
+              <option value="السبت">السبت</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="wt-date">التاريخ</label>
+            <input type="date" id="wt-date" />
+          </div>
+          <div class="form-group">
+            <label for="wt-val">الوزن (كجم)</label>
+            <input type="number" id="wt-val" placeholder="مثال: 74.5" step="0.1" min="20" max="300" />
+          </div>
+          <div class="form-group">
+            <label for="wt-notes">ملاحظات</label>
+            <input type="text" id="wt-notes" placeholder="أي ملاحظة..." />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addWeightEntry()">💾 إضافة القراءة</button>
+      </div>
+
+      <!-- Weight Summary -->
+      <div class="weight-summary card-white" id="weightSummaryBox">
+        <div class="ws-item">
+          <span class="ws-label">الوزن الحالي</span>
+          <span class="ws-val" id="ws-current">--</span>
+        </div>
+        <div class="ws-item">
+          <span class="ws-label">الفرق عن الأسبوع السابق</span>
+          <span class="ws-val" id="ws-diff">--</span>
+        </div>
+        <div class="ws-item">
+          <span class="ws-label">إجمالي التغيير</span>
+          <span class="ws-val" id="ws-total">--</span>
+        </div>
+        <div class="ws-item">
+          <span class="ws-label">المتبقي للهدف</span>
+          <span class="ws-val" id="ws-togoal">--</span>
+        </div>
+      </div>
+
+      <!-- Weight Table -->
+      <div class="table-wrap">
+        <table class="data-table" id="weightTable">
+          <thead>
+            <tr>
+              <th>اليوم</th>
+              <th>التاريخ</th>
+              <th>الوزن (كجم)</th>
+              <th>الفرق</th>
+              <th>ملاحظات</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="weightTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Export Button -->
+      <div class="weight-actions">
+        <button class="btn btn-outline" onclick="exportWeightCSV()">📥 تصدير كـ CSV</button>
+      </div>
+    </section>
+
+    <!-- ========== TAB: GUIDE ========== -->
+    <section class="tab-content" id="tab-guide">
+      <h2 class="section-title">🎯 دليل السعرات وهدف الوزن</h2>
+
+      <!-- Explanation Banner -->
+      <div class="guide-explain-banner">
+        <div class="geb-icon">💡</div>
+        <div class="geb-text">
+          <strong>كيف يعمل نزول الوزن؟</strong>
+          <p>حتى ينزل الوزن يجب أن يكون مجموع السعرات التي تأكلها أقل من السعرات التي يحرقها جسمك. الفرق يُسمى <strong>العجز الحراري</strong>. كل <strong>7700 سعرة</strong> تقريباً تعادل <strong>1 كغم</strong> من الدهون.</p>
+        </div>
+      </div>
+
+      <!-- Needs TDEE warning if not calculated -->
+      <div class="guide-no-data" id="guideNoData">
+        <span class="gnd-icon">⚠️</span>
+        <p>يجب أولاً <strong>حفظ الملف الشخصي وحساب السعرات</strong> من تبويب "الملف الشخصي" لعرض هذا الدليل.</p>
+        <button class="btn btn-primary" onclick="document.querySelector('[data-tab=profile]').click()">🔗 اذهب للملف الشخصي</button>
+      </div>
+
+      <!-- Main Guide Content (shown after calc) -->
+      <div class="guide-content" id="guideContent" style="display:none">
+
+        <!-- 1. Calorie Goals Cards -->
+        <div class="guide-block">
+          <h3 class="guide-block-title">📊 احتياجاتك اليومية من السعرات حسب الهدف</h3>
+          <div class="goal-cards-grid">
+            <div class="goal-card gc-maintain">
+              <div class="gc-icon">⚖️</div>
+              <div class="gc-label">الحفاظ على الوزن</div>
+              <div class="gc-cal" id="gc-maintain">--</div>
+              <div class="gc-deficit">عجز: 0 سعرة</div>
+              <div class="gc-weekly">لا تغيير في الوزن</div>
+            </div>
+            <div class="goal-card gc-light">
+              <div class="gc-icon">🐢</div>
+              <div class="gc-label">نزول خفيف</div>
+              <div class="gc-cal" id="gc-light">--</div>
+              <div class="gc-deficit">عجز: 300 سعرة/يوم</div>
+              <div class="gc-weekly">≈ 0.27 كغم / أسبوع</div>
+            </div>
+            <div class="goal-card gc-medium">
+              <div class="gc-icon">🚶</div>
+              <div class="gc-label">نزول متوسط</div>
+              <div class="gc-cal" id="gc-medium">--</div>
+              <div class="gc-deficit">عجز: 500 سعرة/يوم</div>
+              <div class="gc-weekly">≈ 0.45 كغم / أسبوع</div>
+            </div>
+            <div class="goal-card gc-fast">
+              <div class="gc-icon">🏃</div>
+              <div class="gc-label">نزول سريع</div>
+              <div class="gc-cal" id="gc-fast">--</div>
+              <div class="gc-deficit">عجز: 750 سعرة/يوم</div>
+              <div class="gc-weekly">≈ 0.68 كغم / أسبوع</div>
+            </div>
+            <div class="goal-card gc-gain">
+              <div class="gc-icon">💪</div>
+              <div class="gc-label">زيادة الوزن</div>
+              <div class="gc-cal" id="gc-gain">--</div>
+              <div class="gc-deficit">زيادة: 300 سعرة/يوم</div>
+              <div class="gc-weekly">≈ +0.27 كغم / أسبوع</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Deficit Explanation Table -->
+        <div class="guide-block">
+          <h3 class="guide-block-title">🔢 جدول العجز الحراري والوزن المتوقع</h3>
+          <div class="deficit-table-wrap">
+            <table class="deficit-table">
+              <thead>
+                <tr>
+                  <th>نوع النزول</th>
+                  <th>العجز اليومي</th>
+                  <th>العجز الأسبوعي</th>
+                  <th>الوزن المتوقع / أسبوع</th>
+                  <th>السعرات المطلوبة</th>
+                </tr>
+              </thead>
+              <tbody id="deficitTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Target Weight Timeline -->
+        <div class="guide-block" id="timelineBlock">
+          <h3 class="guide-block-title">📅 جدول الوصول إلى وزنك المستهدف</h3>
+          <div class="wt-info-bar" id="wtInfoBar"></div>
+          <div class="timeline-cards" id="timelineCards"></div>
+        </div>
+
+        <!-- 4. Safety Warnings -->
+        <div class="guide-block">
+          <h3 class="guide-block-title">🛡️ تحذيرات السلامة</h3>
+          <div id="safetyWarnings"></div>
+        </div>
+
+        <!-- 5. Meal vs Target Comparison -->
+        <div class="guide-block">
+          <h3 class="guide-block-title">🍽️ مقارنة وجباتك اليوم بهدفك</h3>
+          <div class="meal-compare-box" id="mealCompareBox">
+            <div class="mc-row">
+              <span class="mc-label">🎯 السعرات المطلوبة اليوم</span>
+              <span class="mc-val" id="mc-required">--</span>
+            </div>
+            <div class="mc-row">
+              <span class="mc-label">🔥 السعرات المستهلكة</span>
+              <span class="mc-val" id="mc-consumed">--</span>
+            </div>
+            <div class="mc-row">
+              <span class="mc-label">📉 المتبقي</span>
+              <span class="mc-val mc-remain" id="mc-remain">--</span>
+            </div>
+            <div class="mc-row">
+              <span class="mc-label">📈 الزائد</span>
+              <span class="mc-val mc-over" id="mc-over">--</span>
+            </div>
+            <div class="mc-status" id="mc-status"></div>
+          </div>
+        </div>
+
+        <!-- 6. Progress Bars -->
+        <div class="guide-block">
+          <h3 class="guide-block-title">📈 تقدمك البصري</h3>
+          <div class="progress-bars-box card-white">
+
+            <!-- Daily Calorie Progress -->
+            <div class="pg-item">
+              <div class="pg-header">
+                <span class="pg-name">تقدم السعرات اليومية</span>
+                <span class="pg-pct" id="pg-cal-pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill pf-cal" id="pg-cal-fill" style="width:0%"></div>
+              </div>
+              <div class="pg-footer" id="pg-cal-foot"></div>
+            </div>
+
+            <!-- Weight Loss Progress -->
+            <div class="pg-item" id="pgWeightItem">
+              <div class="pg-header">
+                <span class="pg-name">تقدم هدف الوزن</span>
+                <span class="pg-pct" id="pg-wt-pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill pf-weight" id="pg-wt-fill" style="width:0%"></div>
+              </div>
+              <div class="pg-footer" id="pg-wt-foot"></div>
+            </div>
+
+            <!-- Weekly Weight Loss Progress -->
+            <div class="pg-item" id="pgWeeklyItem">
+              <div class="pg-header">
+                <span class="pg-name">نزول الوزن الأسبوعي (آخر أسبوع)</span>
+                <span class="pg-pct" id="pg-week-pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill pf-weekly" id="pg-week-fill" style="width:0%"></div>
+              </div>
+              <div class="pg-footer" id="pg-week-foot"></div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== TAB: NOTES ========== -->
+    <section class="tab-content" id="tab-notes">
+      <h2 class="section-title">📝 ملاحظاتي اليومية</h2>
+      <div class="form-card">
+        <label for="dailyNotes" class="notes-label">سجّل ملاحظاتك الغذائية اليومية هنا:</label>
+        <textarea id="dailyNotes" rows="12" placeholder="مثال: شربت 8 أكواب ماء اليوم، تجنبت السكر، مارست الرياضة لمدة 30 دقيقة..."></textarea>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveNotes()">💾 حفظ الملاحظات</button>
+          <button class="btn btn-outline" onclick="clearNotes()">🗑️ مسح</button>
+        </div>
+        <div class="notes-alert" id="notesAlert" style="display:none">✅ تم حفظ الملاحظات بنجاح!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toastMsg" aria-live="polite"></div>
+
+  <!-- ===== PRINT AREA ===== -->
+  <div id="printArea" style="display:none"></div>
+
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
